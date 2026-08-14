@@ -3,6 +3,7 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+[![Jogar Agora](https://img.shields.io/badge/🎮_JOGAR_AGORA-Dark_Domain-8B5CF6?style=for-the-badge&logoColor=white)](https://eujoab16.github.io/Dark-Domain--Rogue-Builder/)
 
 Um jogo de estratégia roguelike e gerenciamento de recursos rodando diretamente no navegador! Construa sua fortaleza, gerencie a economia de almas, fortaleça suas defesas e sobreviva a hordas inimigas ao longo de 50 anos.
 
@@ -35,4 +36,4 @@ Um jogo de estratégia roguelike e gerenciamento de recursos rodando diretamente
 * **Popups Informativos:** Passe o cursor do mouse sobre qualquer edifício construído para ver estatísticas detalhadas de nível e efeito.
 
 ---
-[![Jogar Agora](https://img.shields.io/badge/🎮_JOGAR_AGORA-Dark_Domain-8B5CF6?style=for-the-badge&logoColor=white)](https://eujoab16.github.io/Dark-Domain--Rogue-Builder/)
+
