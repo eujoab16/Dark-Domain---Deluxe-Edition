@@ -29,11 +29,3 @@ Um jogo de estratégia roguelike e gerenciamento de recursos rodando diretamente
 * **Popups Informativos:** Passe o cursor do mouse sobre qualquer edifício construído para ver estatísticas detalhadas de nível e efeito.
 
 ---
-
-## 🚀 Como Executar o Projeto
-
-Este é um projeto **Web Standalone** (CSS/JS embutidos em um único arquivo HTML).
-
-1. Clone o repositório:
-   ```bash
-   git clone [https://github.com/seu-usuario/dark-domain.git](https://github.com/seu-usuario/dark-domain.git)
