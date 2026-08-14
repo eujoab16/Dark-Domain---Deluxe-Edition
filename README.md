@@ -8,6 +8,12 @@ Um jogo de estratégia roguelike e gerenciamento de recursos rodando diretamente
 
 ---
 
+<img width="1514" height="862" alt="image" src="https://github.com/user-attachments/assets/e1130f42-9990-4e19-b877-1c5b85b9d484" />
+<img width="1383" height="793" alt="image" src="https://github.com/user-attachments/assets/87629c1d-ae2c-4f6b-8272-03a96cf04996" />
+
+
+---
+
 ## 🎮 Como Jogar
 
 1. **Escolha uma Carta:** Clique em uma das cartas na parte inferior da tela para selecioná-la.
@@ -29,3 +35,4 @@ Um jogo de estratégia roguelike e gerenciamento de recursos rodando diretamente
 * **Popups Informativos:** Passe o cursor do mouse sobre qualquer edifício construído para ver estatísticas detalhadas de nível e efeito.
 
 ---
+[![Jogar Agora](https://img.shields.io/badge/🎮_JOGAR_AGORA-Dark_Domain-8B5CF6?style=for-the-badge&logoColor=white)](https://eujoab16.github.io/Dark-Domain--Rogue-Builder/)
