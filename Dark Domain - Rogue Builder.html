@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Domain - Deluxe Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #main-layout {
+            display: flex;
+            gap: 20px;
+            max-width: 1240px;
+            width: 100%;
+        }
+
+        /* TELA DO JOGO */
+        #game-container {
+            position: relative;
+            width: 860px;
+            height: 670px;
+            background: radial-gradient(circle, #1a233a 0%, #0b0f19 100%);
+            border: 3px solid #334155;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        /* PAINEL DE GUIA LATERAL */
+        #guide-panel {
+            width: 360px;
+            height: 670px;
+            background: #151d30;
+            border: 3px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        #guide-panel h2 {
+            font-size: 1.1rem;
+            color: #38bdf8;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .guide-box {
+            background: #0b0f19;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .guide-box h3 {
+            color: #fbbf24;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        #turn-summary { color: #e2e8f0; }
+        #strategy-tip { color: #a7f3d0; }
+
+        /* Top HUD */
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(11, 15, 25, 0.92);
+            border-bottom: 2px solid #1e293b;
+            z-index: 10;
+        }
+
+        .stat-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: rgba(30, 41, 59, 0.6);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
+
+        .souls { color: #fbbf24; }
+        .hp { color: #ef4444; }
+        .troops-hud { color: #38bdf8; }
+        .defense-hud { color: #a855f7; }
+
+        #year-counter {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f87171;
+            letter-spacing: 2px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+            transform: scale(1.03);
+        }
+
+        .btn-audio {
+            background: #334155;
+            padding: 8px 10px;
+        }
+
+        .btn-audio:hover {
+            background: #475569;
+        }
+
+        /* Isometric Canvas Area */
+        #viewport {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #grid-iso {
+            position: relative;
+            transform: rotateX(60deg) rotateZ(-45deg);
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+        }
+
+        .tile {
+            position: absolute;
+            width: 58px;
+            height: 58px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .tile:hover {
+            background: #334155;
+            border-color: #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+
+        /* ESTRUTURAS DEITADAS PLANAS DENTRO DO QUADRADO */
+        .tile .building {
+            transform: none;
+            font-size: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .tile .val {
+            font-size: 0.55rem;
+            font-weight: bold;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 1px 4px;
+            border-radius: 3px;
+            margin-top: 1px;
+            white-space: nowrap;
+            border: 1px solid #475569;
+        }
+
+        .tile .lvl-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #a855f7;
+            color: white;
+            font-size: 0.55rem;
+            font-weight: bold;
+            padding: 0px 4px;
+            border-radius: 8px;
+            border: 1px solid #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* POPUP HOVER DA CONSTRUÇÃO */
+        #building-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #38bdf8;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            color: #f8fafc;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.9);
+            z-index: 1000;
+            display: none;
+            min-width: 160px;
+            line-height: 1.4;
+            backdrop-filter: blur(4px);
+        }
+
+        #building-tooltip h4 {
+            color: #38bdf8;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tooltip-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2px;
+        }
+
+        .tooltip-stat span:first-child { color: #94a3b8; }
+        .tooltip-stat span:last-child { font-weight: bold; }
+
+        /* INVASION ANIMATION OVERLAY */
+        #invasion-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+        }
+
+        .enemy-wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(239,68,68,0.25) 0%, rgba(239,68,68,0.7) 100%);
+            animation: pulseInvasion 0.6s infinite alternate;
+        }
+
+        .enemy-unit {
+            position: absolute;
+            font-size: 2.2rem;
+            filter: drop-shadow(0 0 12px #ef4444);
+            animation: attackMarch 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes pulseInvasion {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.85; }
+        }
+
+        @keyframes attackMarch {
+            0% { transform: translateY(-120px) scale(0.5); opacity: 0; }
+            50% { opacity: 1; transform: translateY(0) scale(1.3); }
+            100% { transform: translateY(60px) scale(0.8); opacity: 0; }
+        }
+
+        /* Cards Area */
+        #cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(11, 15, 25, 0.96);
+            border-top: 2px solid #1e293b;
+            z-index: 10;
+        }
+
+        .card {
+            width: 140px;
+            height: 180px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #38bdf8;
+            box-shadow: 0 8px 16px rgba(56, 189, 248, 0.2);
+        }
+
+        .card.selected {
+            border-color: #a855f7;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
+            transform: translateY(-12px);
+        }
+
+        .card.expansion {
+            border-color: #eab308;
+            background: #2e2612;
+        }
+
+        .card-title {
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: #f1f5f9;
+            text-align: center;
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            text-align: center;
+        }
+
+        .card-desc {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        .card-cost {
+            font-size: 0.78rem;
+            color: #fbbf24;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 15, 25, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            gap: 15px;
+        }
+
+        .overlay h1 { font-size: 2.8rem; }
+        .overlay.win h1 { color: #4ade80; }
+        .overlay.lose h1 { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <div id="main-layout">
+        <div id="game-container">
+            <div id="hud">
+                <div class="stat-group">
+                    <div class="stat-box souls">✦ <span id="souls-display">100</span></div>
+                    <div class="stat-box hp">❤️ <span id="hp-display">100/100</span></div>
+                    <div class="stat-box troops-hud">⚔️ <span id="troops-display">0</span></div>
+                    <div class="stat-box defense-hud">🛡️ <span id="defense-display">0</span></div>
+                </div>
+                <div id="year-counter">ANO <span id="year-display">1</span>/50</div>
+                <div class="btn-group">
+                    <button class="btn btn-audio" id="audio-toggle" onclick="toggleAudio()">🔊 Som</button>
+                    <button class="btn" onclick="nextTurn()">Avançar Ano ➔</button>
+                </div>
+            </div>
+
+            <div id="viewport">
+                <div id="grid-iso"></div>
+                <div id="invasion-overlay">
+                    <div class="enemy-wave"></div>
+                </div>
+            </div>
+
+            <div id="cards-container"></div>
+
+            <div id="end-screen" class="overlay" style="display: none;">
+                <h1 id="end-title">FIM DE JOGO</h1>
+                <p id="end-desc"></p>
+                <button class="btn" onclick="restartGame()">Jogar Novamente</button>
+            </div>
+        </div>
+
+        <div id="guide-panel">
+            <h2>📜 Guia do Domínio</h2>
+
+            <div class="guide-box">
+                <h3>O que está acontecendo:</h3>
+                <p id="turn-summary">Bem-vindo, Lorde! Monte suas defesas, exército e economia.</p>
+            </div>
+
+            <div class="guide-box">
+                <h3>📈 Inflação & Preços:</h3>
+                <p id="inflation-info">Preços sobem <b>+5% a cada ano</b>. Planeje suas compras com antecedência!</p>
+            </div>
+
+            <div class="guide-box">
+                <h3>💡 Dica de Upgrade:</h3>
+                <p id="strategy-tip">Passe o mouse sobre qualquer edifício para ver o Popup de informações!</p>
+            </div>
+
+            <div class="guide-box">
+                <h3>⚔️ Próxima Invasão:</h3>
+                <p id="invasion-info">Faltam **2 anos** para o próximo ataque inimigo.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP HOVER DA CONSTRUÇÃO -->
+    <div id="building-tooltip">
+        <h4 id="tt-title">Edifício <span id="tt-lvl">Lv.1</span></h4>
+        <div class="tooltip-stat"><span>Efeito Atual:</span> <span id="tt-effect" style="color: #4ade80;">+15</span></div>
+        <div class="tooltip-stat"><span>Poder / Defesa:</span> <span id="tt-power" style="color: #38bdf8;">25</span></div>
+        <div class="tooltip-stat"><span>Próximo Nível:</span> <span id="tt-next" style="color: #fbbf24;">+15</span></div>
+    </div>
+
+    <script>
+        // SINTETIZADOR DE ÁUDIO WEB AUDIO API
+        let audioCtx = null;
+        let isMuted = false;
+        let bgmTimer = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                startBGM();
+            }
+        }
+
+        function playSound(type) {
+            if (isMuted || !audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'select') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'build') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(440, now + 0.15);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'upgrade') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.setValueAtTime(500, now + 0.08);
+                osc.frequency.setValueAtTime(800, now + 0.16);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'invasion') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(60, now + 0.6);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            }
+        }
+
+        function startBGM() {
+            if (bgmTimer) return;
+            const notes = [130.81, 146.83, 164.81, 174.61, 196.00];
+            let step = 0;
+
+            bgmTimer = setInterval(() => {
+                if (isMuted || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(notes[step % notes.length], now);
+                gain.gain.setValueAtTime(0.03, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 1.2);
+
+                step++;
+            }, 1400);
+        }
+
+        function toggleAudio() {
+            initAudio();
+            isMuted = !isMuted;
+            document.getElementById('audio-toggle').innerText = isMuted ? "🔇 Mudo" : "🔊 Som";
+        }
+
+        // ESTADO DO JOGO
+        let souls = 100;
+        let hp = 100;
+        const maxHp = 100;
+        let year = 1;
+        let selectedCard = null;
+
+        let gridWidth = 4;
+        let gridHeight = 4;
+        const maxGridSize = 6;
+        let gridData = {};
+
+        const baseCardTypes = [
+            { id: 'farm', name: 'Moinho', icon: '⚙️', baseCost: 30, desc: '+15 Almas/ano', type: 'economy', val: 15 },
+            { id: 'altar', name: 'Altar Sombrio', icon: '🩸', baseCost: 70, desc: '+40 Almas/ano', type: 'economy', val: 40 },
+            { id: 'tower', name: 'Torre Arcana', icon: '🏰', baseCost: 50, desc: '+25 Defesa', type: 'defense', val: 25 },
+            { id: 'wall', name: 'Muralha de Aço', icon: '🛡️', baseCost: 40, desc: '+40 Defesa', type: 'defense', val: 40 },
+            { id: 'troops', name: 'Quartel de Tropas', icon: '⚔️', baseCost: 65, desc: '+30 Poder de Tropas', type: 'troops', val: 30 },
+            { id: 'heal', name: 'Fonte da Vida', icon: '💖', baseCost: 60, desc: '+15 HP/ano', type: 'heal', val: 15 }
+        ];
+
+        let hand = [];
+
+        function getCardCost(baseCost) {
+            let yearMultiplier = Math.pow(1.05, year - 1);
+            return Math.floor(baseCost * yearMultiplier);
+        }
+
+        function getExpansionCost() {
+            let base = 120;
+            let currentSlots = gridWidth * gridHeight;
+            let expansionCount = currentSlots - 16;
+            return Math.floor(base * Math.pow(1.35, expansionCount) * Math.pow(1.04, year - 1));
+        }
+
+        function init() {
+            souls = 100;
+            hp = 100;
+            year = 1;
+            gridWidth = 4;
+            gridHeight = 4;
+            gridData = {};
+            document.getElementById('end-screen').style.display = 'none';
+            createGrid();
+            drawHand();
+            updateHUD();
+            updateGuide("O jogo começou! Selecione uma carta e clique no grid para construir ou upar edifícios existentes.", "Passe o mouse sobre as estruturas no grid para ver suas estatísticas completas!", 2);
+        }
+
+        function createGrid() {
+            const gridEl = document.getElementById('grid-iso');
+            gridEl.innerHTML = '';
+
+            let tileSize = 60;
+            gridEl.style.width = `${gridWidth * tileSize}px`;
+            gridEl.style.height = `${gridHeight * tileSize}px`;
+
+            for (let r = 0; r < gridHeight; r++) {
+                for (let c = 0; c < gridWidth; c++) {
+                    const key = `${r}-${c}`;
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.style.left = `${c * tileSize}px`;
+                    tile.style.top = `${r * tileSize}px`;
+
+                    if (gridData[key]) {
+                        const b = gridData[key];
+                        tile.innerHTML = `
+                            <div class="building">
+                                <span>${b.icon}</span>
+                                <span class="lvl-badge">Lv.${b.level}</span>
+                                <span class="val">${b.type === 'economy' ? '+' + b.val : (b.type === 'defense' ? '🛡️' + b.val : (b.type === 'troops' ? '⚔️' + b.val : '❤️' + b.val))}</span>
+                            </div>
+                        `;
+                    }
+
+                    tile.onmouseenter = (e) => showTooltip(e, key);
+                    tile.onmousemove = (e) => moveTooltip(e);
+                    tile.onmouseleave = () => hideTooltip();
+
+                    tile.onclick = () => {
+                        initAudio();
+                        placeBuilding(r, c);
+                    };
+                    gridEl.appendChild(tile);
+                }
+            }
+        }
+
+        function showTooltip(e, key) {
+            const b = gridData[key];
+            if (!b) return;
+
+            const tooltip = document.getElementById('building-tooltip');
+            document.getElementById('tt-title').innerHTML = `${b.name} <span id="tt-lvl">Lv.${b.level}</span>`;
+
+            let effectText = "";
+            let powerText = "";
+
+            if (b.type === 'economy') {
+                effectText = `+${b.val} Almas / ano`;
+                powerText = "Economia Renda";
+            } else if (b.type === 'defense') {
+                effectText = `+${b.val} Defesa Passiva`;
+                powerText = `🛡️ ${b.val} Defesa`;
+            } else if (b.type === 'troops') {
+                effectText = `+${b.val} Força de Combate`;
+                powerText = `⚔️ ${b.val} Tropas`;
+            } else if (b.type === 'heal') {
+                effectText = `+${b.val} Cura / ano`;
+                powerText = `❤️ ${b.val} Suporte`;
+            }
+
+            document.getElementById('tt-effect').innerText = effectText;
+            document.getElementById('tt-power').innerText = powerText;
+            document.getElementById('tt-next').innerText = `+${b.baseVal} no próximo Lv.`;
+
+            tooltip.style.display = 'block';
+            moveTooltip(e);
+        }
+
+        function moveTooltip(e) {
+            const tooltip = document.getElementById('building-tooltip');
+            if (tooltip.style.display === 'block') {
+                tooltip.style.left = `${e.clientX + 15}px`;
+                tooltip.style.top = `${e.clientY + 15}px`;
+            }
+        }
+
+        function hideTooltip() {
+            document.getElementById('building-tooltip').style.display = 'none';
+        }
+
+        function drawHand() {
+            hand = [];
+            let includeExpansion = Math.random() < 0.35 && (gridWidth < maxGridSize || gridHeight < maxGridSize);
+
+            for (let i = 0; i < (includeExpansion ? 3 : 4); i++) {
+                const rand = baseCardTypes[Math.floor(Math.random() * baseCardTypes.length)];
+                hand.push({...rand, baseVal: rand.val, currentCost: getCardCost(rand.baseCost)});
+            }
+
+            if (includeExpansion) {
+                hand.push({
+                    id: 'expand',
+                    name: 'Expansão de Domínio',
+                    icon: '📜',
+                    currentCost: getExpansionCost(),
+                    desc: 'Expande o grid em +1 linha/coluna',
+                    type: 'expansion'
+                });
+            }
+
+            renderHand();
+        }
+
+        function renderHand() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            hand.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `card ${card.type === 'expansion' ? 'expansion' : ''} ${selectedCard === index ? 'selected' : ''}`;
+                cardEl.onclick = () => {
+                    initAudio();
+                    playSound('select');
+                    selectedCard = (selectedCard === index) ? null : index;
+                    renderHand();
+                };
+
+                cardEl.innerHTML = `
+                    <div class="card-title">${card.name}</div>
+                    <div class="card-icon">${card.icon}</div>
+                    <div class="card-desc">${card.desc}</div>
+                    <div class="card-cost">✦ ${card.currentCost}</div>
+                `;
+                container.appendChild(cardEl);
+            });
+        }
+
+        function placeBuilding(row, col) {
+            if (selectedCard === null) return;
+            const card = hand[selectedCard];
+            const key = `${row}-${col}`;
+
+            if (card.type === 'expansion') {
+                if (souls < card.currentCost) {
+                    updateGuide("Almas insuficientes para expandir o território!", "Aguarde os próximos turnos ou escolha uma carta mais barata.", (3 - (year % 3)) % 3);
+                    return;
+                }
+
+                if (gridWidth >= maxGridSize && gridHeight >= maxGridSize) {
+                    updateGuide("Território já atingiu o tamanho máximo!", "Seu grid já expandiu ao tamanho limite de 6x6.", (3 - (year % 3)) % 3);
+                    return;
+                }
+
+                souls -= card.currentCost;
+                playSound('build');
+                if (gridWidth <= gridHeight && gridWidth < maxGridSize) {
+                    gridWidth++;
+                } else {
+                    gridHeight++;
+                }
+
+                hand.splice(selectedCard, 1);
+                selectedCard = null;
+
+                createGrid();
+                renderHand();
+                updateHUD();
+                updateGuide(`🗺️ **Território Expandido!** Novo tamanho: ${gridWidth}x${gridHeight}.`, "Agora você tem novos lotes livres no grid!", (3 - (year % 3)) % 3);
+                return;
+            }
+
+            if (souls < card.currentCost) {
+                updateGuide("Você não tem Almas suficientes para esta carta!", "Espere os turnos passarem para acumular mais renda.", (3 - (year % 3)) % 3);
+                return;
+            }
+
+            if (gridData[key]) {
+                let currentBuilding = gridData[key];
+                
+                if (currentBuilding.id === card.id) {
+                    souls -= card.currentCost;
+                    playSound('upgrade');
+                    currentBuilding.level += 1;
+                    currentBuilding.val += card.baseVal;
+
+                    hand.splice(selectedCard, 1);
+                    selectedCard = null;
+
+                    createGrid();
+                    renderHand();
+                    updateHUD();
+                    updateGuide(`⬆️ **UPGRADE!** ${card.name} evoluiu para **Nível ${currentBuilding.level}**!`, `Skill total somada: +${currentBuilding.val} no acumulado!`, (3 - (year % 3)) % 3);
+                    return;
+                } else {
+                    updateGuide("Espaço ocupado por outro edifício!", "Para fazer UPGRADE, coloque a MESMA carta no mesmo local. Para trocar, escolha um espaço livre.", (3 - (year % 3)) % 3);
+                    return;
+                }
+            }
+
+            souls -= card.currentCost;
+            playSound('build');
+            gridData[key] = {
+                ...card,
+                baseVal: card.val,
+                level: 1
+            };
+
+            hand.splice(selectedCard, 1);
+            selectedCard = null;
+
+            createGrid();
+            renderHand();
+            updateHUD();
+            updateGuide(`Você construiu um **${card.name} (Lv. 1)**!`, "Para upar no futuro, basta construir a mesma carta sobre ela!", (3 - (year % 3)) % 3);
+        }
+
+        function triggerInvasionAnimation(callback) {
+            playSound('invasion');
+            const overlay = document.getElementById('invasion-overlay');
+            overlay.style.display = 'block';
+
+            const monsters = ['👹', '💀', '🐉', '⚔️', '🔥', '🧟', '🐺'];
+            for (let i = 0; i < 10; i++) {
+                const unit = document.createElement('div');
+                unit.className = 'enemy-unit';
+                unit.innerText = monsters[Math.floor(Math.random() * monsters.length)];
+                unit.style.left = `${10 + Math.random() * 80}%`;
+                unit.style.top = `${15 + Math.random() * 55}%`;
+                unit.style.animationDelay = `${i * 0.08}s`;
+                overlay.appendChild(unit);
+            }
+
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                overlay.innerHTML = '<div class="enemy-wave"></div>';
+                if (callback) callback();
+            }, 1400);
+        }
+
+        function nextTurn() {
+            initAudio();
+            year++;
+
+            let baseIncome = 10;
+            let buildingIncome = 0;
+            let healing = 0;
+            let totalDefense = 0;
+            let totalTroops = 0;
+
+            Object.values(gridData).forEach(b => {
+                if (b) {
+                    if (b.type === 'economy') buildingIncome += b.val;
+                    if (b.type === 'heal') healing += b.val;
+                    if (b.type === 'defense') totalDefense += b.val;
+                    if (b.type === 'troops') totalTroops += b.val;
+                }
+            });
+
+            let totalIncome = baseIncome + buildingIncome;
+            souls += totalIncome;
+            hp = Math.min(maxHp, hp + healing);
+
+            let summaryText = `Ano ${year}: +${totalIncome} Almas geradas (+${baseIncome} base e +${buildingIncome} das estruturas).`;
+            let tipText = "A inflação aumentou os custos das cartas em +5%.";
+            let yearsUntilInvasion = 3 - (year % 3);
+            if (yearsUntilInvasion === 3) yearsUntilInvasion = 0;
+
+            if (year % 3 === 0) {
+                let attackPower = Math.floor(22 * Math.pow(1.22, year / 2));
+                let totalProtection = totalDefense + totalTroops;
+                let damage = Math.max(0, attackPower - totalProtection);
+
+                triggerInvasionAnimation(() => {
+                    hp -= damage;
+
+                    if (damage > 0) {
+                        summaryText += ` ⚔️ **INVASÃO SOFRIDA!** Ataque: ${attackPower} | Defesa Total (Muralhas + Tropas): ${totalProtection} | Dano Sofrido: ${damage}!`;
+                        tipText = "Construa e faça upgrades no Quartel de Tropas e Muralhas para conter os ataques!";
+                    } else {
+                        summaryText += ` ⚔️ **INVASÃO REPELIDA!** Seu exército e defesas (${totalProtection}) massacraram o ataque inimigo (${attackPower})!`;
+                        tipText = "Sua fortaleza segurou a onda inimiga! Hora de investir em mais economia e upgrades.";
+                    }
+
+                    if (hp <= 0) {
+                        showEndScreen(false, `Seu reino caiu durante a invasão no Ano ${year}. Tente focar em upgrades de exército e defesa!`);
+                        return;
+                    }
+
+                    if (year >= 50) {
+                        showEndScreen(true, `Você defendeu seu domínio por 50 Anos com sucesso! Parabéns, Lorde Sombrio!`);
+                        return;
+                    }
+
+                    drawHand();
+                    updateHUD();
+                    updateGuide(summaryText, tipText, 3);
+                });
+                return;
+            } else {
+                if (yearsUntilInvasion === 1) {
+                    tipText = "⚠️ ATENÇÃO: O próximo ano trará uma invasão inimiga! Treine Tropas e reforce a defesa!";
+                } else {
+                    tipText = "Ano de paz relativa. Faça upgrades em estruturas existentes para otimizar espaço.";
+                }
+            }
+
+            if (year >= 50) {
+                showEndScreen(true, `Você defendeu seu domínio por 50 Anos com sucesso! Parabéns, Lorde Sombrio!`);
+                return;
+            }
+
+            drawHand();
+            updateHUD();
+            updateGuide(summaryText, tipText, yearsUntilInvasion);
+        }
+
+        function updateGuide(summary, tip, invasionYears) {
+            document.getElementById('turn-summary').innerHTML = summary;
+            document.getElementById('strategy-tip').innerHTML = tip;
+            document.getElementById('invasion-info').innerText = invasionYears === 0 ? "A invasão está acontecendo AGORA!" : `Faltam ${invasionYears} ano(s) para o próximo ataque.`;
+            document.getElementById('inflation-info').innerHTML = `Inflação atual: <b>+${Math.round((Math.pow(1.05, year - 1) - 1) * 100)}%</b> nos custos.`;
+        }
+
+        function updateHUD() {
+            let totalTroops = 0;
+            let totalDefense = 0;
+
+            Object.values(gridData).forEach(b => {
+                if (b) {
+                    if (b.type === 'troops') totalTroops += b.val;
+                    if (b.type === 'defense') totalDefense += b.val;
+                }
+            });
+
+            document.getElementById('souls-display').innerText = souls;
+            document.getElementById('hp-display').innerText = `${hp}/${maxHp}`;
+            document.getElementById('troops-display').innerText = totalTroops;
+            document.getElementById('defense-display').innerText = totalDefense;
+            document.getElementById('year-display').innerText = year;
+        }
+
+        function showEndScreen(win, desc) {
+            const screen = document.getElementById('end-screen');
+            screen.className = `overlay ${win ? 'win' : 'lose'}`;
+            document.getElementById('end-title').innerText = win ? "VITÓRIA!" : "DERROTA!";
+            document.getElementById('end-desc').innerText = desc;
+            screen.style.display = 'flex';
+        }
+
+        function restartGame() {
+            init();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
